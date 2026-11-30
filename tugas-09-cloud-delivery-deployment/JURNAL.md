@@ -4,7 +4,7 @@
 - Opsi yang dipertimbangkan dan kenapa akhirnya memilih salah satu: Hybrid cloud menjadi opsi yang kami pertimbangkan,kenapa? karena menggabungkan keamanan dan kontrol dari Private Cloud dengan fleksibilitas serta skalabilitas dari Public Cloud,selain itu Hybrid Cloud merupakan model yang memungkinkan pemerintah menyimpan dan memproses data kependudukan yang bersifat rahasia pada Private Cloud yang sepenuhnya dikendalikan negara.
 
 ## Diskusi service model per komponen
-- ...
+- Pemetaan *service model* dibagi menjadi tiga lapisan sesuai sensitivitas data dan beban trafik: **IaaS** untuk basis data NIK/biometrik di *Private Cloud* agar negara memegang kontrol penuh sesuai UU PDP, **PaaS** untuk API verifikasi instansi dan portal publik guna memudahkan *auto-scaling* saat lonjakan pemilu/pendaftaran sekolah, serta **SaaS** secara terbatas untuk layanan pendukung non-sensitif tanpa mengekspos data pribadi warga.
 
 ## Log Penggunaan AI (Level 2)
 
