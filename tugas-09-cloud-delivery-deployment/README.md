@@ -39,7 +39,22 @@ Sebagai contoh, ketika memasuki musim pendaftaran sekolah, peningkatan pengunjun
 | **Rapid elasticity** | Auto-scaling pada Public Cloud menangani lonjakan trafik non-sensitif saat pemilu atau pendaftaran sekolah, sementara kapasitas verifikasi ditingkatkan di Private Cloud |
 | **Measured service** | Penggunaan CPU, storage, bandwidth, dan jumlah permintaan setiap instansi diukur untuk mengatur kuota, kapasitas, dan biaya operasional |
 
-### 2.
+### 2. Rekomendasi Service Model per Komponen
+
+Untuk **Sistem Data Kependudukan**, pemilihan **Service Model** dibedakan berdasarkan tingkat kerahasiaan data (NIK, nama, alamat, dan data biometrik yang diatur UU Perlindungan Data Pribadi) serta pola trafik dari ribuan instansi (dukcapil daerah, kepolisian, dan perbankan) yang mengalami lonjakan tajam saat musim pemilu maupun pendaftaran sekolah:
+
+* **Basis Data Inti & Penyimpanan Data Kependudukan/Biometrik — IaaS (pada Private Cloud):**
+  Data NIK dan biometrik memiliki tingkat kerahasiaan tertinggi dan wajib berada dalam kendali penuh negara. Penggunaan **IaaS** di lingkungan *Private Cloud* memberikan kontrol menyeluruh atas konfigurasi jaringan privat, isolasi media penyimpanan, sistem operasi, mekanisme enkripsi (*at-rest* dan *in-transit*), serta manajemen hak akses tanpa bergantung pada lapisan abstraksi pihak ketiga.
+* **Layanan Verifikasi API Instansi & Portal Publik — PaaS (pada Private & Public Cloud):**
+  Layanan API verifikasi untuk instansi serta portal pengecekan/informasi publik menghadapi pola akses yang tidak rata dan lonjakan trafik musiman. Dengan **PaaS**, tim pengembang dapat berfokus pada logika aplikasi, pengaturan *auto-scaling*, dan *load balancing* tanpa terbebani pemeliharaan OS secara manual, sementara proses pencocokan data kependudukan sensitif tetap dijaga agar berjalan di segmen privat.
+* **Layanan Pendukung Non-Sensitif (Monitoring, Log Operasional, & Notifikasi) — SaaS (Selektif & Terbatas):**
+  Untuk fungsi pendukung yang tidak menyimpan maupun memproses data pribadi warga negara (seperti *monitoring* performa sistem, pencatatan log operasional non-pribadi, atau notifikasi status layanan), pemanfaatan **SaaS** mempercepat operasional tim tanpa beban pengelolaan infrastruktur, dengan pembatasan ketat agar payload data kependudukan tidak dikirim ke layanan SaaS eksternal.
+
+| Komponen Sistem | Service Model | Lokasi Deployment | Alasan Pemilihan |
+| :--- | :--- | :--- | :--- |
+| Basis data NIK, alamat, & data biometrik | **IaaS** | Private Cloud | Kendali penuh keamanan infrastruktur, isolasi penyimpanan, & kepatuhan UU PDP |
+| API verifikasi instansi & portal publik | **PaaS** | Private & Public Cloud | Memudahkan *scaling* saat lonjakan pemilu/pendaftaran sekolah & fokus pada pengembangan aplikasi |
+| Monitoring operasional & notifikasi non-pribadi | **SaaS** | Public Cloud (Terbatas) | Efisiensi operasional tanpa pengelolaan server, tanpa mengekspos data sensitif |
 
 ### 3. Secara flexibilitas memang hybrid Cloud dapat diandalkan dalam mengeleola sumber daya, tetapi Hybrid Cloud masih terdapat risiko
 |Resiko| Penjelasan | Mitigasi |
