@@ -89,5 +89,6 @@ fi
 service cron start
 log "Cron terjadwal aktif (interval 1 menit)"
 
+flock -u 200
 # Jaga container tetap hidup agar bisa diamati
 tail -f /dev/null
