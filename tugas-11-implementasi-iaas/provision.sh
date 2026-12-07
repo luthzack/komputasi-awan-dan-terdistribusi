@@ -1,50 +1,79 @@
 #!/bin/bash
-# Tugas 11 - Script Otomasi Perusahaan
-#
-# Pilih SATU skenario di bawah (atau buat versi kalian sendiri, jelaskan di README.md):
-#   1. Backup otomatis terjadwal
-#   2. Log rotation & cleanup
-#   3. Health check periodik
-#
-# Skeleton ini memberi kerangka umum. Isi TODO sesuai skenario pilihan kelompok.
-
+# Tugas 11 - Script Otomasi: Backup otomatis dengan rsync
 set -euo pipefail
 
+# ---------- Konfigurasi ----------
 LOG_FILE="/opt/provision/provision.log"
+SOURCE_DIR="/data/penting"
+BACKUP_DIR="/data/backup"
+LATEST_LINK="$BACKUP_DIR/latest"
+LOCK_FILE="/tmp/provision-backup.lock"
+RETENTION=5   # jumlah snapshot yang disimpan
+
+# ---------- Logging ----------
+mkdir -p "$(dirname "$LOG_FILE")"
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
 }
 
+# ---------- Penanganan error ----------
+on_error() {
+    log "ERROR: script gagal di baris $1 (exit code $2)"
+}
+trap 'on_error "$LINENO" "$?"' ERR
+
 log "Provisioning dimulai - simulasi VM baru menyala"
 
-# TODO 1: implementasikan skenario otomasi yang kalian pilih di sini.
-# Contoh skenario Backup:
-#   SOURCE_DIR="/data/penting"
-#   BACKUP_DIR="/data/backup"
-#   mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
-#   cp -r "$SOURCE_DIR"/* "$BACKUP_DIR/backup-$(date +%Y%m%d-%H%M%S)/" 2>/dev/null || true
-#   log "Backup selesai ke $BACKUP_DIR"
-#
-# Contoh skenario Log Rotation:
-#   LOG_DIR="/var/log/aplikasi"
-#   find "$LOG_DIR" -type f -mtime +7 -exec rm {} \;
-#   log "Log lebih dari 7 hari dibersihkan"
-#
-# Contoh skenario Health Check:
-#   while true; do
-#     if ! curl -sf http://localhost:8000/health > /dev/null; then
-#       log "PERINGATAN: service tidak merespons!"
-#     else
-#       log "Service sehat"
-#     fi
-#     sleep 30
-#   done
+# ---------- Pre-check ----------
+if ! command -v rsync >/dev/null 2>&1; then
+    log "ERROR: rsync tidak ditemukan. Install dulu (apt-get install -y rsync)"
+    exit 1
+fi
 
-log "TODO: implementasikan skenario otomasi yang dipilih kelompok"
+# Cegah dua proses backup berjalan bersamaan
+exec 200>"$LOCK_FILE"
+if ! flock -n 200; then
+    log "PERINGATAN: backup lain sedang berjalan, keluar"
+    exit 1
+fi
+
+# ---------- Siapkan direktori ----------
+mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
+log "Direktori siap: sumber=$SOURCE_DIR, tujuan=$BACKUP_DIR"
+
+# Data contoh (hanya dibuat jika belum ada, supaya idempotent)
+if [ -z "$(ls -A "$SOURCE_DIR")" ]; then
+    echo "Laporan keuangan Q4"  > "$SOURCE_DIR/laporan.txt"
+    echo "Daftar pelanggan"     > "$SOURCE_DIR/pelanggan.txt"
+    log "Folder sumber kosong, data contoh dibuat"
+fi
+
+# ---------- Proses backup ----------
+TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
+DEST="$BACKUP_DIR/backup-$TIMESTAMP"
+TMP_DEST="$DEST.partial"
+
+RSYNC_OPTS=(-a --delete)
+if [ -d "$LATEST_LINK" ]; then
+    # File yang tidak berubah di-hardlink ke snapshot sebelumnya (hemat ruang)
+    RSYNC_OPTS+=(--link-dest="$(readlink -f "$LATEST_LINK")")
+fi
+
+log "Memulai backup ke $DEST"
+rsync "${RSYNC_OPTS[@]}" "$SOURCE_DIR"/ "$TMP_DEST"/
+
+# Pindahkan hanya jika rsync sukses (backup setengah jadi tidak dianggap valid)
+mv "$TMP_DEST" "$DEST"
+ln -sfn "$DEST" "$LATEST_LINK"
+log "Backup selesai: $DEST ($(find "$DEST" -type f | wc -l) file)"
+
+# ---------- Rotasi snapshot lama ----------
+find "$BACKUP_DIR" -maxdepth 1 -type d -name 'backup-*' ! -name '*.partial' \
+    | sort | head -n -"$RETENTION" | xargs -r rm -rf
+log "Rotasi selesai, maksimal $RETENTION snapshot disimpan"
 
 log "Provisioning selesai"
 
-# Jaga container tetap hidup agar bisa diamati (hapus baris ini jika skenario
-# kalian memang dimaksudkan untuk exit setelah selesai, mis. one-shot backup).
+# Jaga container tetap hidup agar bisa diamati
 tail -f /dev/null
