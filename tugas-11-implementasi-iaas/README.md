@@ -2,7 +2,7 @@
 
 **Materi terkait:** Infrastructure as a Service (IaaS).
 
-## Studi Kasus
+## Studi Kasus   
 
 Sebuah perusahaan butuh **server Linux kustom** untuk menjalankan script otomasi internal (mis. backup rutin, pembersihan log, health check) dengan **biaya minimal**.
 
@@ -72,7 +72,28 @@ Backup ke `/data/backup` di dalam container yang sama dengan sumbernya hanya sim
 ### Kesimpulan
 
 Docker memadai untuk mensimulasikan otomasi tingkat aplikasi seperti script backup, log, dan cron karena ringan dan cepat. Namun Docker tidak menggantikan VM saat dibutuhkan kernel custom, OS berbeda, isolasi kuat, atau persistensi penuh seperti pada IaaS sungguhan.
+## Analisis No. 3: Estimasi Spesifikasi dan Biaya VM Cloud (AWS EC2)
 
+Jika skenario otomasi backup internal perusahaan ini di-deploy ke infrastruktur IaaS sungguhan (menggunakan **Amazon Web Services / AWS EC2** di region terdekat seperti **Asia Pacific - Jakarta / `ap-southeast-3`** atau **Singapore / `ap-southeast-1`**), berikut adalah estimasi kebutuhan spesifikasi dan rincian biayanya:
+
+### 1. Estimasi Spesifikasi Instance yang Dibutuhkan
+Beban kerja berupa skrip Bash (`rsync` + `cron`) untuk sinkronisasi file teks/dokumen harian tergolong ringan (*low CPU, low memory*), sehingga tidak memerlukan instance berdaya komputasi tinggi:
+- **Tipe Instance:** `t3.micro` atau `t4g.micro` (2 vCPU burstable, 1 GB RAM). Cukup untuk menjalankan OS Ubuntu Server 22.04 LTS dan proses `rsync` terjadwal.
+- **Storage (Amazon EBS):** 20 GB General Purpose SSD (`gp3`) — sekitar 8–10 GB untuk sistem operasi Ubuntu dan sisanya untuk menampung direktori sumber (`/data/penting`) serta 5 rotasi snapshot backup (`/data/backup`).
+- **Jaringan & Keamanan:** 1 Elastic IP / Public IPv4 (untuk akses SSH administrator) dan Security Group yang hanya membuka port 22 (SSH) dari IP kantor.
+
+### 2. Simulasi Biaya Jika Keluar dari Batas Free Tier
+AWS Free Tier memberikan 750 jam/bulan untuk instance `t2.micro`/`t3.micro` dan 30 GB EBS selama 12 bulan pertama untuk akun baru. Apabila masa Free Tier habis atau kapasitas melebihi batas gratis, estimasi biaya bulanan (*On-Demand*, asumsi 730 jam/bulan) adalah sebagai berikut:
+
+| Komponen Layanan AWS | Spesifikasi | Estimasi Tarif (Region Singapore/Jakarta) | Estimasi Biaya / Bulan |
+| :--- | :--- | :--- | :--- |
+| **Compute (EC2 `t3.micro`)** | 2 vCPU, 1 GB RAM (Linux) | ~$0.0132 / jam × 730 jam | ~$9.64 |
+| **Storage (EBS `gp3`)** | 20 GB SSD | ~$0.096 / GB-bulan | ~$1.92 |
+| **Public IPv4 Address** | 1 alamat IPv4 publik aktif | ~$0.005 / jam × 730 jam | ~$3.65 |
+| **Data Transfer Out** | ~5 GB/bulan (akses SSH & log) | 100 GB pertama gratis | $0.00 |
+| **Total Estimasi Biaya** | | | **~$15.21 / bulan** (± Rp245.000) |
+
+*(Catatan: Biaya dapat ditekan hingga ~30–40% menjadi sekitar $10–$11/bulan jika menggunakan instance berbasis ARM seperti `t4g.micro` dan skema komitmen **1-Year Compute Savings Plan**).*
 ## Struktur Submission
 
 ```
