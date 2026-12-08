@@ -38,6 +38,24 @@ docker run --rm -it foodgo-custom-vm
 2. Jelaskan **perbedaan Docker container vs VM sungguhan** (isolasi kernel, overhead, use case mana yang lebih cocok untuk container vs VM) — dan kapan simulasi Docker ini **tidak cukup** merepresentasikan IaaS asli (mis. jika perusahaan butuh kernel Linux custom atau OS berbeda dari host).
 3. Estimasi kasar: jika ini benar-benar di-deploy ke VM cloud (mis. AWS EC2 t2.micro Free Tier), instance seperti apa yang dibutuhkan dan berapa biayanya jika keluar dari batas free tier?
 
+## Analisis No. 1: Mengapa Skenario Ini Termasuk IaaS
+
+Skenario kami adalah server Linux custom untuk backup otomatis. Yang diminta perusahaan pada dasarnya hanya "mesin kosong" berisi sistem operasi, lalu seluruh isinya kami siapkan sendiri. nah ini ciri utama IaaS yang diamana penyedia cloud hanya menyediakan infrastruktur server fisik, jaringan, storage, dan virtualisasi, sedangkan semua yang berjalan di atas sistem operasi menjadi tanggung jawab pengguna sendiri.
+
+Pembagian tanggung jawab pada skenario kami:
+
+| Lapisan | Dikelola oleh | Wujud dalam tugas ini |
+|---|---|---|
+| Hardware, jaringan, virtualisasi | Penyedia cloud | Disimulasikan oleh Docker Engine di laptop |
+| Sistem operasi | Pengguna (user) | Memilih base image `ubuntu:22.04` |
+| Package / runtime | Pengguna (user) | `apt-get install rsync cron util-linux` di `Dockerfile` |
+| Konfigurasi layanan | Pengguna (user) | Menulis jadwal ke `/etc/cron.d/auto-backup` dan menyalakan `cron` |
+| Aplikasi dan data | Pengguna (user) | Script backup `provision.sh`, folder `/data/penting` dan `/data/backup` |
+
+Skenario ini bukan **PaaS** kenapa? karena di PaaS kita cuma mengunggah kode aplikasi, sedangkan sistem operasi, instalasi package, dan scheduler diurus platform. Kita juga tidak bisa bebas memasang `cron` atau mengatur direktori sistem. Skenario ini juga bukan **SaaS** karena SaaS berarti langsung memakai aplikasi jadi (contohnya kyk layanan backup siap pakai seperti Google Drive) Pada SaaS, pengguna tidak menyentuh server sam sekali.
+
+
+
 ## Analisis No. 2: Docker Container vs VM Sungguhan
 
 ### Perbedaan utama
@@ -72,6 +90,7 @@ Backup ke `/data/backup` di dalam container yang sama dengan sumbernya hanya sim
 ### Kesimpulan
 
 Docker memadai untuk mensimulasikan otomasi tingkat aplikasi seperti script backup, log, dan cron karena ringan dan cepat. Namun Docker tidak menggantikan VM saat dibutuhkan kernel custom, OS berbeda, isolasi kuat, atau persistensi penuh seperti pada IaaS sungguhan.
+
 ## Analisis No. 3: Estimasi Spesifikasi dan Biaya VM Cloud (AWS EC2)
 
 Jika skenario otomasi backup internal perusahaan ini di-deploy ke infrastruktur IaaS sungguhan (menggunakan **Amazon Web Services / AWS EC2** di region terdekat seperti **Asia Pacific - Jakarta / `ap-southeast-3`** atau **Singapore / `ap-southeast-1`**), berikut adalah estimasi kebutuhan spesifikasi dan rincian biayanya:

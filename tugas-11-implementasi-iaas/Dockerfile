@@ -3,13 +3,19 @@
 FROM ubuntu:22.04
 
 # TODO 1: install tool yang dibutuhkan script otomasi kalian.
-# Contoh (sesuaikan dengan skenario yang dipilih):
-#   RUN apt-get update && apt-get install -y cron rsync curl && rm -rf /var/lib/apt/lists/*
-RUN apt-get update && apt-get install -y rsync cron util-linux && rm -rf /var/lib/apt/lists/*
+# - rsync      : menyalin/membuat snapshot backup
+# - cron       : menjadwalkan backup berkala
+# - util-linux : menyediakan flock (kunci agar backup tidak berjalan ganda)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends rsync cron util-linux \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /opt/provision
 
 COPY provision.sh .
-RUN chmod +x provision.sh
+# Hapus karakter CR (line ending Windows) agar script tetap bisa dieksekusi
+# walaupun file di-checkout/diedit di Windows, lalu beri izin eksekusi.
+RUN sed -i 's/\r$//' provision.sh && chmod +x provision.sh
 
 # TODO 2: tentukan entrypoint yang menjalankan provision.sh saat container start
 # (simulasi user-data script yang jalan otomatis saat VM cloud pertama kali menyala).

@@ -74,18 +74,16 @@ find "$BACKUP_DIR" -maxdepth 1 -type d -name 'backup-*' ! -name '*.partial' \
 log "Rotasi selesai, maksimal $RETENTION snapshot disimpan"
 
 log "Provisioning selesai"
-# ----------- Rotasi snapshot lama -----------
-find "$BACKUP_DIR" -maxdepth 1 -type d -name 'backup-*' ! -name '*.partial' \
-  | sort | head -n -"$RETENTION" | xargs -r rm -rf
-log "Rotasi selesai, maksimal $RETENTION snapshot disimpan"
 
-log "Provisioning selesai"
+
+if [ "${1:-}" = "--cron" ]; then
+  exit 0
+fi
 
 # ----------- Jadwalkan backup otomatis dengan cron -----------
-if [ ! -f /etc/cron.d/auto-backup ]; then
-  echo "* * * * * root /opt/provision/provision.sh >> /opt/provision/cron.log 2>&1" > /etc/cron.d/auto-backup
-  chmod 0644 /etc/cron.d/auto-backup
-fi
+# timpa file  setiap startup, tidak tambah, so tidak ada jadwal ganda.
+echo "* * * * * root /opt/provision/provision.sh --cron >> /opt/provision/cron.log 2>&1" > /etc/cron.d/auto-backup
+chmod 0644 /etc/cron.d/auto-backup
 service cron start
 log "Cron terjadwal aktif (interval 1 menit)"
 
