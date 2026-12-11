@@ -36,6 +36,14 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 2. Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
 3. Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
 
+
+## JAWABAN Analisis 3
+yang terjadi Jika aplikasi membutuhkan library sistem operasi khusus yang tidak didukung oleh platform PaaS adalah aplikasi bisa mengalami kegagalan pada saat proses build, deployment, maupun saat dijalankan. Hal ini dikarenakan lingkungan sistem operasi pada PaaS dikelola oleh penyedia layanan sehingga pengguna memiliki keterbatasan dalam melakukan instalasi library, driver, dan konfigurasi sistem operasi.
+
+penggunaan IaaS atau kontainer custom seperti pada Tugas 11 minggu lalu lebih tepat karena :
+1. IaaS kasih pengguna kontrol yang lebih luas pada sistem operasi, sehingga pengguna bisa menginstal library, driver khusus, dan melakukan konfigurasi sesuai kebutuhan aplikasi
+2. nah untuk Kontainer custom, dia memungkinkan pengguna menentukan base image serta menginstal library dan dependensi yang dibutuhkan melalui Dockerfile, selama kebutuhan tersebut didukung sistem host
+
 ## Struktur Submission
 
 ```
