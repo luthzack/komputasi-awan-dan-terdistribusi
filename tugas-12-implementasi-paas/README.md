@@ -36,6 +36,34 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 2. Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
 3. Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
 
+## JAWABAN Analisis 1
+
+* **Link aplikasi aktif:** `[Diisi Faiz: URL publik aplikasi]`
+* **Screenshot aplikasi di browser:** `[Diisi Faiz: path gambar di folder bukti/, mis. [bukti/live-app.png]]`
+
+## JAWABAN Analisis 2
+
+Perbandingan konkret tanggung jawab antara implementasi **IaaS (Tugas 11)** dan **PaaS (Tugas 12)** pada aplikasi Flask kelompok kami (`app/app.py`):
+
+| Aspek Teknis | Tanggung Jawab Kita (User) di IaaS (Tugas 11) | Tanggung Jawab Kita (User) di PaaS (Tugas 12) | Tanggung Jawab Platform PaaS |
+|---|---|---|---|
+| **Sistem Operasi & Patching** | Instal, konfigurasi, dan *update* keamanan OS server secara manual | Tidak mengurus OS sama sekali | Mengelola OS, *security patching*, dan infrastruktur dasar |
+| **Runtime & Dependensi** | Instal Python, buat `venv`, dan instal paket manual di VM | Cukup sediakan daftar paket di `app/requirements.txt` (`flask`, `gunicorn`) | Otomatis membaca `requirements.txt` dan menyiapkan *runtime* Python saat *build* |
+| **Web Server & WSGI** | Instal serta konfigurasi Nginx/Apache dan *service* Gunicorn manual | Cukup tentukan *start command* (mis. `gunicorn app:app`) | Menyediakan dan menjalankan *web server/process manager* |
+| **Port & Routing Jaringan** | Atur *firewall*, port server, dan *reverse proxy* manual | Aplikasi cukup membaca `os.environ.get("PORT", 5000)` | Mengatur *routing* trafik dari internet ke port aplikasi |
+| **TLS / HTTPS** | Pasang dan perbarui sertifikat SSL manual (mis. Let's Encrypt) | Tidak perlu konfigurasi SSL | Menyediakan HTTPS otomatis pada domain publik bawaan |
+| **Kode & Endpoint Aplikasi** | Menulis dan memelihara kode aplikasi | Menulis kode `app/app.py` (route `/` dan `/health`) serta memantau status aktif | Menyediakan endpoint publik dan mengecek *health check* |
+
+**Kaitan dengan Shared Responsibility:**
+[Tulis sendiri 2–3 kalimat dengan bahasamu: jelaskan bahwa di PaaS terjadi pergeseran tanggung jawab—penyedia platform mengurus infrastruktur, OS, runtime, jaringan, dan HTTPS otomatis, sedangkan kelompok kita fokus pada kode aplikasi (app.py), dependensi (requirements.txt), serta memastikan aplikasi tetap aktif/tidak sleep saat penilaian.]
+
+## JAWABAN Analisis 3
+yang terjadi Jika aplikasi membutuhkan library sistem operasi khusus yang tidak didukung oleh platform PaaS adalah aplikasi bisa mengalami kegagalan pada saat proses build, deployment, maupun saat dijalankan. Hal ini dikarenakan lingkungan sistem operasi pada PaaS dikelola oleh penyedia layanan sehingga pengguna memiliki keterbatasan dalam melakukan instalasi library, driver, dan konfigurasi sistem operasi.
+
+penggunaan IaaS atau kontainer custom seperti pada Tugas 11 minggu lalu lebih tepat karena :
+1. IaaS kasih pengguna kontrol yang lebih luas pada sistem operasi, sehingga pengguna bisa menginstal library, driver khusus, dan melakukan konfigurasi sesuai kebutuhan aplikasi
+2. nah untuk Kontainer custom, dia memungkinkan pengguna menentukan base image serta menginstal library dan dependensi yang dibutuhkan melalui Dockerfile, selama kebutuhan tersebut didukung sistem host
+
 ## Struktur Submission
 
 ```
