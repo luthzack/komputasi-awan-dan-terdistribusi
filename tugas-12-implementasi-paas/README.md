@@ -38,8 +38,8 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 
 ## JAWABAN Analisis 1
 
-* **Link aplikasi aktif:** `[Diisi Faiz: URL publik aplikasi]`
-* **Screenshot aplikasi di browser:** `[Diisi Faiz: path gambar di folder bukti/, mis. [bukti/live-app.png]]`
+* **Link aplikasi aktif:** `https://paiz.pythonanywhere.com`
+* **Screenshot aplikasi di browser:** `![Screenshot Aplikasi Browser](./bukti/bukti-pada-aplikasi-browser.png)
 
 ## JAWABAN Analisis 2
 
